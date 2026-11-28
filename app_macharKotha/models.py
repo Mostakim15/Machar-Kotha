@@ -56,44 +56,6 @@
 #     def __str__(self):
 #         return f"Comment by {self.user.username} on {self.post.title}"
 
-# # 5. Bookmark/Saved Post Table
-# class Bookmark(models.Model):
-#     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='bookmarks')
-#     post = models.ForeignKey(Post, on_delete=models.CASCADE, related_name='bookmarked_by')
-#     created_at = models.DateTimeField(auto_now_add=True)
 
-#     class Meta:
-#         unique_together = ('user', 'post') # Ensure a user can bookmark a post only once
 
-#     def __str__(self):
-#         return f"{self.user.username} bookmarked {self.post.title}"
 
-# # 6. Post View (Analytics) Table
-# class PostView(models.Model):
-#     post = models.ForeignKey(Post, on_delete=models.CASCADE, related_name='views')
-#     ip_address = models.GenericIPAddressField()
-#     viewed_at = models.DateTimeField(auto_now_add=True)
-
-#     def __str__(self):
-#         return f"View on {self.post.title} from {self.ip_address}"
-
-# # 7. Advertisement Table
-# class Advertisement(models.Model):
-#     SLOT_CHOICES = (
-#         ('header', 'Header Banner'),
-#         ('sidebar', 'Sidebar Ad'),
-#         ('in_post', 'Inside Post Body'),
-#     )
-
-#     title = models.CharField(max_length=150)
-#     banner_image = models.ImageField(upload_to='ads_banners/')
-#     target_url = models.URLField()
-#     placement_slot = models.CharField(max_length=10, choices=SLOT_CHOICES, default='sidebar')
-#     start_date = models.DateTimeField()
-#     end_date = models.DateTimeField()
-#     is_active = models.BooleanField(default=True)
-#     clicks = models.PositiveIntegerField(default=0) # Click track
-#     impressions = models.PositiveIntegerField(default=0) # how many times the ad was shown
-
-#     def __str__(self):
-#         return self.title

@@ -25,7 +25,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-aiqgqbb20--_bz&^6^l*g1341g+=9&sj4f-4g*=688daj0u*e='
+SECRET_KEY = os.getenv('SECRET_KEY')
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
@@ -152,7 +152,7 @@ AUTH_USER_MODEL = 'accounts.MyUser'
 #this line tells Django to use the custom user model defined in the accounts app instead of the default User model provided by Django. By setting AUTH_USER_MODEL to 'accounts.MyUser', you are instructing Django to use the MyUser model as the user model for authentication and user management throughout the project.
 
 #Email backend configuration
-EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
+EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
 EMAIL_HOST = 'smtp.gmail.com'
 EMAIL_PORT = 587
 EMAIL_USE_TLS = True

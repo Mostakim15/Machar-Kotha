@@ -4,6 +4,8 @@ from django.utils.encoding import force_bytes, smart_str, DjangoUnicodeDecodeErr
 from django.utils.http import urlsafe_base64_decode,urlsafe_base64_encode
 from django.contrib.auth.tokens import PasswordResetTokenGenerator
 
+from accounts.utils import Util
+
 
 class UserRegistrationSerializer(serializers.ModelSerializer):
     password_confirm = serializers.CharField(style={'input_type': 'password'}, write_only=True)
@@ -59,9 +61,11 @@ class SendPasswordResetEmailViewSerializer(serializers.Serializer):
             user = MyUser.object.get(email=email)
             uidb64 = urlsafe_base64_encode(force_bytes(user.id))
             token = PasswordResetTokenGenerator().make_token(user)
-            link = f'http://localhost:3000/api/user/reset-password/{uidb64}/{token}'
+            link = f'http://127.0.0.1:8000/api/user/reset-password/{uidb64}/{token}'
+            print('Password Reset Link:', link)
             # Send email to user with the link
             data = {'email_body': f'Click the link to reset your password: {link}', 'to_email': user.email, 'email_subject': 'Reset your password'}
+            #Util.send_email(data)
             return attrs
         else:
             raise serializers.ValidationError('You are not a registered user')
