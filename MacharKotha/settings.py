@@ -46,6 +46,7 @@ INSTALLED_APPS = [
 
     # My apps
     'accounts',
+    'content',
     'app_macharKotha',
     # Third-party apps
     'rest_framework',
@@ -160,9 +161,9 @@ EMAIL_HOST_USER = os.getenv('EMAIL_USER')
 EMAIL_HOST_PASSWORD = os.getenv('EMAIL_PASSWORD')
 EMAIL_FROM = os.getenv('EMAIL_FROM')
 
-PASSWORD_RESET_TIMEOUT = 900 # 15 minutes in seconds{this is for password reset links}
+PASSWORD_RESET_TIMEOUT = 2100 #sec
 SIMPLE_JWT = {
-    "ACCESS_TOKEN_LIFETIME": timedelta(minutes=5),
+    "ACCESS_TOKEN_LIFETIME": timedelta(hours=1),
     "REFRESH_TOKEN_LIFETIME": timedelta(days=1),
     "ROTATE_REFRESH_TOKENS": False,
     "BLACKLIST_AFTER_ROTATION": False,

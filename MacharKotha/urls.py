@@ -21,4 +21,5 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     path('', include('app_macharKotha.urls')),
     path('api/user/', include('accounts.urls')),
+    path('api/content/', include('content.urls')),
 ]
