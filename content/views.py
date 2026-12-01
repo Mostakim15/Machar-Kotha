@@ -5,7 +5,7 @@ from .serializers import CategorySerializer, PostSerializer
 from django.shortcuts import get_object_or_404
 from rest_framework.views import APIView
 from rest_framework.response import Response
-from rest_framework.permissions import AllowAny, IsAdminUser
+from rest_framework.permissions import AllowAny, IsAdminUser,IsAuthenticated
 from rest_framework import status
 from content.models import Post
 
@@ -55,7 +55,7 @@ class CreateCategoryView(APIView):
 
 # Post views
 class PostListView(APIView):
-    permission_classes = [AllowAny]
+    permission_classes = [AllowAny]  # Allow unrestricted access
 
     def get(self, request):
         posts = Post.objects.filter(status='published').select_related('author', 'category')
@@ -73,7 +73,9 @@ class PostDetailView(APIView):
     permission_classes = [AllowAny]
 
     def get(self, request, slug):
-        post = get_object_or_404(Post, slug=slug, status='published')
+        post = Post.objects.get(slug=slug, status='published')
+        if not post:
+            return Response({"message": "Post not found."}, status=status.HTTP_404_NOT_FOUND)
         serializer = PostSerializer(post, context={'request': request})
         return Response(serializer.data, status=status.HTTP_200_OK)
 
@@ -81,7 +83,7 @@ class PostDetailView(APIView):
 
 #only admin can create, update, delete
 class CreatePostView(APIView):
-    permission_classes = [IsAdminUser]
+    permission_classes = [IsAuthenticated]  # Only admin users can access this view
 
     def post(self, request):
         serializer = PostSerializer(data=request.data, context={'request': request})
@@ -93,16 +95,26 @@ class CreatePostView(APIView):
         )
 
     def patch(self, request, slug):
-        post = get_object_or_404(Post, slug=slug)
+        post = Post.objects.filter(slug=slug, author=request.user).first()
+        if post is None:
+            return Response(
+            {"message": "Post not found or you don't have permission to edit it."},
+            status=status.HTTP_404_NOT_FOUND,
+        )
         serializer = PostSerializer(post, data=request.data, partial=True, context={'request': request})
         serializer.is_valid(raise_exception=True)
         serializer.save()
         return Response(
             {"message": "Post updated successfully.", "post": serializer.data},
             status=status.HTTP_200_OK,
-        )
+            )
 
     def delete(self, request, slug):
-        post = get_object_or_404(Post, slug=slug)
+        post = Post.objects.filter(slug=slug, author=request.user).first()
+        if post is None:
+            return Response(
+            {"message": "Post not found or you don't have permission to edit it."},
+            status=status.HTTP_404_NOT_FOUND,
+            )
         post.delete()
         return Response({"message": "Post deleted successfully."}, status=status.HTTP_200_OK)

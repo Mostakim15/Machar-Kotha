@@ -8,7 +8,8 @@ class CategoryAdmin(admin.ModelAdmin):
 
 @admin.register(Post)
 class PostAdmin(admin.ModelAdmin):
-    list_display = ('id', 'title', 'author', 'category', 'status', 'created_at')
+    list_display = ('id', 'title','slug', 'author', 'category', 'status', 'created_at')
+    prepopulated_fields = {'slug': ('title',)}
     list_filter = ('status', 'created_at')
     search_fields = ('title', 'author', 'category')
 

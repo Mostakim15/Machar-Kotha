@@ -164,7 +164,6 @@ EMAIL_FROM = os.getenv('EMAIL_FROM')
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
 
-PASSWORD_RESET_TIMEOUT = 2100 #sec
 SIMPLE_JWT = {
     "ACCESS_TOKEN_LIFETIME": timedelta(hours=1),
     "REFRESH_TOKEN_LIFETIME": timedelta(days=1),
