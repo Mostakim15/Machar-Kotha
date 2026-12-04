@@ -47,7 +47,7 @@ INSTALLED_APPS = [
     # My apps
     'accounts',
     'content',
-    'app_macharKotha',
+    'comments',
     # Third-party apps
     'rest_framework',
     'rest_framework_simplejwt',
