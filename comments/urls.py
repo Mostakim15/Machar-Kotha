@@ -6,5 +6,5 @@ app_name = 'comments'
 
 urlpatterns = [
     path('posts/<slug:slug>/comments/', PostCommentListCreateView.as_view(), name='post-comments'),
-    path('comments/<int:pk>/', CommentDetailView.as_view(), name='comment-detail'),
+    path('comments/<int:pk>/', CommentDetailView.as_view(), name='comment-detail'), #pk is the primary key of the comment
 ]

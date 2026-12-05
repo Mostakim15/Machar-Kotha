@@ -9,10 +9,16 @@ from rest_framework.permissions import AllowAny, IsAdminUser,IsAuthenticated
 from rest_framework import status
 from content.models import Post
 
+from drf_spectacular.utils import extend_schema, OpenApiResponse
+
+from rest_framework.parsers import MultiPartParser, FormParser
+
 
 # Create your views here.
 class CategoryListView(APIView):
     permission_classes = [AllowAny]  # Allow unrestricted access
+    @extend_schema(responses={200: CategorySerializer(many=True)}, tags=['Categories'])
+
     def get(self, request):
         categories = Category.objects.all()
         if not categories.exists():
@@ -22,6 +28,11 @@ class CategoryListView(APIView):
     
 class CreateCategoryView(APIView):
     permission_classes = [IsAdminUser]  # Allow unrestricted access
+    @extend_schema(
+        request=CategorySerializer,
+        responses={201: CategorySerializer},
+        tags=['Categories'],
+    )
     def post(self, request):
         serializer = CategorySerializer(data=request.data)
         if serializer.is_valid(raise_exception=True):
@@ -29,6 +40,15 @@ class CreateCategoryView(APIView):
             return Response({"message": "Category created successfully.", "category": serializer.data}, status=status.HTTP_201_CREATED)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
     
+class ManageCategoryView(APIView):
+    permission_classes = [IsAdminUser]  # Only admin users can access this view
+    @extend_schema(
+        request=None,
+        responses={200: OpenApiResponse(description="Deleted successfully"),
+               404: OpenApiResponse(description="Category not found")},
+        tags=['Categories'],
+    )
+
     def delete(self, request, slug,):
         try:
             category = Category.objects.get(slug=slug)
@@ -39,7 +59,13 @@ class CreateCategoryView(APIView):
         return Response({"message": "Category deleted successfully."}, status=status.HTTP_200_OK)
        
 
-    def put(self, request,slug):
+
+    @extend_schema(
+            request=CategorySerializer,
+            responses={200: CategorySerializer, 404: OpenApiResponse(description="Category not found")},
+            tags=['Categories'],
+        )
+    def patch(self, request,slug):
         try:
             category = Category.objects.get(slug=slug)
         except Category.DoesNotExist:
@@ -56,6 +82,7 @@ class CreateCategoryView(APIView):
 # Post views
 class PostListView(APIView):
     permission_classes = [AllowAny]  # Allow unrestricted access
+    @extend_schema(responses={200: PostSerializer(many=True)}, tags=['Posts'])
 
     def get(self, request):
         posts = Post.objects.filter(status='published').select_related('author', 'category')
@@ -71,10 +98,11 @@ class PostListView(APIView):
 
 class PostDetailView(APIView):
     permission_classes = [AllowAny]
+    @extend_schema(responses={200: PostSerializer}, tags=['Posts'])
 
     def get(self, request, slug):
-        post = Post.objects.get(slug=slug, status='published')
-        if not post:
+        post = Post.objects.filter(slug=slug, status='published').first()
+        if post is None:
             return Response({"message": "Post not found."}, status=status.HTTP_404_NOT_FOUND)
         serializer = PostSerializer(post, context={'request': request})
         return Response(serializer.data, status=status.HTTP_200_OK)
@@ -84,6 +112,13 @@ class PostDetailView(APIView):
 #only admin can create, update, delete
 class CreatePostView(APIView):
     permission_classes = [IsAuthenticated]  # Only admin users can access this view
+    parser_classes = [MultiPartParser, FormParser]  # To handle file uploads
+
+    @extend_schema(
+        request={'multipart/form-data': PostSerializer},
+        responses={201: PostSerializer},
+        tags=['Posts'],
+    )
 
     def post(self, request):
         serializer = PostSerializer(data=request.data, context={'request': request})
@@ -93,7 +128,15 @@ class CreatePostView(APIView):
             {"message": "Post created successfully.", "post": serializer.data},
             status=status.HTTP_201_CREATED,
         )
+class PostManageView(APIView):
+    permission_classes = [IsAuthenticated]  # Only admin users can access this view
+    parser_classes = [MultiPartParser, FormParser]
 
+    @extend_schema(
+        request={'multipart/form-data': PostSerializer},
+        responses={200: PostSerializer},
+        tags=['Posts'],
+    )
     def patch(self, request, slug):
         post = Post.objects.filter(slug=slug, author=request.user).first()
         if post is None:
@@ -109,6 +152,11 @@ class CreatePostView(APIView):
             status=status.HTTP_200_OK,
             )
 
+    @extend_schema(
+    request=None,
+    responses={200: OpenApiResponse(description="Deleted successfully")},
+    tags=['posts'],
+)
     def delete(self, request, slug):
         post = Post.objects.filter(slug=slug, author=request.user).first()
         if post is None:

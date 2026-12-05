@@ -45,7 +45,7 @@ class PostSerializer(serializers.ModelSerializer):
         ]
         read_only_fields = ['slug', 'author', 'created_at', 'updated_at']
         
-        def validate_featured_image(self, value):
-            if value.size > 5 * 1024 * 1024: 
-                raise serializers.ValidationError("Image size must be under 5MB.")
-            return value
+    def validate_featured_image(self, value):
+        if value.size > 5 * 1024 * 1024: 
+            raise serializers.ValidationError("Image size must be under 5MB.")
+        return value

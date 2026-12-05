@@ -8,6 +8,7 @@ from django.contrib.auth import authenticate
 from accounts.renderers import CustomJSONRenderer
 from rest_framework.permissions import IsAuthenticated
 
+from drf_spectacular.utils import OpenApiParameter, extend_schema
 
 
 #Generate token manually using rest_framework_simplejwt
@@ -27,6 +28,7 @@ def get_tokens_for_user(user):
 
 class UserRegistrationView(APIView):
     renderer_classes = [CustomJSONRenderer]
+    @extend_schema(request=UserRegistrationSerializer, responses={201: None}, tags=['Accounts'])
 
     def post(self, request, format=None):
         serializer = UserRegistrationSerializer(data=request.data)
@@ -37,6 +39,7 @@ class UserRegistrationView(APIView):
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
 class UserLoginView(APIView):
+    @extend_schema(request=UserLoginSerializer, responses={200: None}, tags=['Accounts'])
     def post(self, request, format=None):
         serializer = UserLoginSerializer(data=request.data)
         if serializer.is_valid(raise_exception=True):
@@ -54,6 +57,7 @@ class UserLoginView(APIView):
 class UserProfileview(APIView):
     renderer_classes = [CustomJSONRenderer]
     permission_classes = [IsAuthenticated]  # Allow any user to access this view
+    @extend_schema(responses=UserProfileSerializer, tags=['Accounts'])
     def get(self, request, format=None):
         user = request.user
         serializer = UserProfileSerializer(user)
@@ -61,8 +65,9 @@ class UserProfileview(APIView):
 
 class UserChangePasswordView(APIView):
     permission_classes = [IsAuthenticated]
-
+    @extend_schema(request=UserChangePasswordSerializer, responses={200: None}, tags=['Accounts'])
     def post(self, request, format=None):
+
         user = request.user
         print("current password:", user.password)
         serializer = UserChangePasswordSerializer(data=request.data)
@@ -80,7 +85,7 @@ class UserChangePasswordView(APIView):
 
 class SendPasswordResetEmailView(APIView):
     renderer_classes = [CustomJSONRenderer]
-
+    @extend_schema(request=SendPasswordResetEmailViewSerializer, responses={200: None}, tags=['Accounts'])
     def post(self, request, format=None):
         serializer = SendPasswordResetEmailViewSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -88,7 +93,15 @@ class SendPasswordResetEmailView(APIView):
     
 class UserPasswordResetView(APIView):
     renderer_classes = [CustomJSONRenderer]
-
+    @extend_schema(
+        request=UserPasswordResetSerializer,
+        responses={200: None},
+        parameters=[
+            OpenApiParameter('uid', str, OpenApiParameter.PATH),
+            OpenApiParameter('token', str, OpenApiParameter.PATH),
+        ],
+        tags=['Accounts'],
+    )
     def post(self, request, uid, token, format=None):
        serializer = UserPasswordResetSerializer(data=request.data, context={'uid': uid, 'token': token})
        serializer.is_valid(raise_exception=True)
