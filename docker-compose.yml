@@ -1,5 +1,7 @@
 services:
   db:
+    env_file:
+      - .env
     image: postgres:16
     environment:
       POSTGRES_DB: ${DATABASE_NAME}
@@ -15,6 +17,8 @@ services:
 
   web:
     build: .
+    env_file:
+      - .env
     command: >
       sh -c "python manage.py migrate &&
              gunicorn MacharKotha.wsgi:application --bind 0.0.0.0:8000"

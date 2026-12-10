@@ -112,12 +112,22 @@ WSGI_APPLICATION = 'MacharKotha.wsgi.application'
 #     }
 # }
 
-DATABASES = {
-    'default': dj_database_url.config(
-        default=os.getenv('DB_URL'),
-        conn_max_age=600
-    )
-}
+DB_URL = os.getenv('DB_URL')
+
+if DB_URL:
+    DATABASES = {
+        'default': dj_database_url.config(
+            default=DB_URL,
+            conn_max_age=600
+        )
+    }
+else:
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.sqlite3',
+            'NAME': BASE_DIR / 'db.sqlite3',
+        }
+    }
 # Password validation
 # https://docs.djangoproject.com/en/5.2/ref/settings/#auth-password-validators
 
