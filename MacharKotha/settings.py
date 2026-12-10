@@ -14,6 +14,7 @@ from pathlib import Path
 from datetime import timedelta
 import os
 from dotenv import load_dotenv
+import dj_database_url
 
 # BASE_DIR = Path(__file__).resolve().parent.parent
 # load_dotenv(BASE_DIR / '.env')
@@ -100,18 +101,23 @@ WSGI_APPLICATION = 'MacharKotha.wsgi.application'
 # }
 
 
+# DATABASES = {
+#     'default': {
+#         'ENGINE': 'django.db.backends.postgresql',
+#         'NAME': os.getenv('DATABASE_NAME'),
+#         'USER': os.getenv('DATABASE_USER'),
+#         'PASSWORD':os.getenv('DATABASE_PASSWORD'),
+#         'HOST': os.getenv('DATABASE_HOST','db'),  # Use 'db' as the host name for the PostgreSQL service in Docker Compose
+#         'PORT': os.getenv('DATABASE_PORT','5432'),  # Default PostgreSQL port
+#     }
+# }
+
 DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.postgresql',
-        'NAME': os.getenv('DATABASE_NAME'),
-        'USER': os.getenv('DATABASE_USER'),
-        'PASSWORD':os.getenv('DATABASE_PASSWORD'),
-        'HOST': os.getenv('DATABASE_HOST','db'),  # Use 'db' as the host name for the PostgreSQL service in Docker Compose
-        'PORT': os.getenv('DATABASE_PORT','5432'),  # Default PostgreSQL port
-    }
+    'default': dj_database_url.config(
+        default=os.getenv('DB_URL'),
+        conn_max_age=600
+    )
 }
-
-
 # Password validation
 # https://docs.djangoproject.com/en/5.2/ref/settings/#auth-password-validators
 
