@@ -458,6 +458,7 @@ components:
         parent:
           type: integer
           nullable: true
+          default: None
         body:
           type: string
         replies:

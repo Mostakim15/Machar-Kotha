@@ -11,7 +11,7 @@ class Comment(models.Model):
     author = models.ForeignKey(User, on_delete=models.CASCADE, related_name='comments')
     parent = models.ForeignKey(
         'self', on_delete=models.CASCADE, #self-referential foreign key to allow replies to comments. It allows a comment to have a parent comment, enabling threaded discussions.
-        null=True, blank=True, related_name='replies'
+        null=True, blank=True, related_name='replies',default=None
     )
     body = models.TextField()
     created_at = models.DateTimeField(auto_now_add=True)

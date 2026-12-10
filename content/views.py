@@ -82,7 +82,10 @@ class ManageCategoryView(APIView):
 # Post views
 class PostListView(APIView):
     permission_classes = [AllowAny]  # Allow unrestricted access
-    @extend_schema(responses={200: PostSerializer(many=True)}, tags=['Posts'])
+    @extend_schema(
+        responses={200: PostSerializer(many=True)}, tags=['Posts']
+        
+    )
 
     def get(self, request):
         posts = Post.objects.filter(status='published').select_related('author', 'category')

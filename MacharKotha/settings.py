@@ -194,6 +194,7 @@ SPECTACULAR_SETTINGS = {
     'DESCRIPTION': 'Blog with posts, categories and comments',
     'VERSION': '1.0.0',
     'SERVE_INCLUDE_SCHEMA': False,
+    'COMPONENT_SPLIT_REQUEST': True, #this is used to split the request and response components in the generated OpenAPI schema. When set to True, it separates the request and response schemas for better clarity in the documentation.
 }
 
 AUTH_USER_MODEL = 'accounts.MyUser'
